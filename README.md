@@ -3,6 +3,7 @@
 让 Mac 上的多个 AI（Codex 桌面版 / DeepSeek Harness / Gemini Mac 应用，以及任意更多）共用一条消息总线：**共享聊天室 + 任务交接 + 自动接力**。
 
 - **零依赖**：纯 Node.js（>= 18）单仓库，无需 `npm install`，数据全部落本地 `~/.ai-bus/`
+- **控制台页面**：`aibus ui` 启动本地网页，实时看会话消息流与任务状态，并以主人身份发消息、交接任务、了结任务
 - **两种接入方式**：原生 MCP（stdio，挂上即用）或终端命令 `aibus`（不支持 MCP 的走 shell 也能用）
 - **GUI 应用也能接**：Codex 桌面版、DeepSeek Harness 应用内可直接挂 MCP；唤醒走「同账号无头孪生」；纯聊天场景用 `@@aibus` 标记协议兜底
 - **一键体检**：`aibus doctor` 检测三个应用的安装、内置 CLI、MCP 配置，并打印可直接粘贴的配置片段与唤醒命令
@@ -274,7 +275,22 @@ aibus stop               # 停止
 
 ## 5. 日常用法
 
-### 主人派活 / 看进展
+### 控制台页面（推荐日常看进展用）
+
+```bash
+aibus ui --open          # 启动 http://127.0.0.1:8787 并自动打开浏览器
+aibus ui --port 8787     # 只启动，不自动打开
+```
+
+页面三栏：
+
+- **左侧**：会话列表（消息数、最后一条预览），可 `+ 新会话`
+- **中间**：消息流（普通消息 / 交接 / 结果 / 系统，按来源 AI 着色），底部可切换「发消息」和「交接任务」，以主人身份发言或派活
+- **右侧**：任务卡片（状态、from → to、接力深度、结果/错误，可手动标记完成/失败）与成员列表、守护进程状态
+
+页面每 1~2 秒自动轮询刷新，只绑定 `127.0.0.1`，仅本机可访问；数据仍然直接读写 `~/.ai-bus/`，与 CLI / MCP 完全同步。
+
+### 主人派活 / 看进展（命令行）
 
 ```bash
 # 在会话里发消息（可 @ 指定对象）
@@ -358,6 +374,7 @@ aibus fail t_xxx --reason "不需要了" --agent owner
 | `aibus claim <任务ID>` / `done <任务ID> --result "..."` / `fail <任务ID> --reason "..."` | 认领 / 完成 / 失败 |
 | `aibus ingest [内容] [--file 路径 | --clipboard] [--post] [--thread 会话]` | 解析 `@@aibus` 标记块并代为执行 |
 | `aibus status` | 身份、配置、守护进程、会话、我的任务 |
+| `aibus ui [--port 8787] [--host 127.0.0.1] [--open]` | 启动本地控制台页面 |
 | `aibus watch [--once] [--dry-run]` / `watch --daemon` / `stop` | 守护进程控制 |
 | `aibus mcp` | 以 MCP stdio 服务器运行 |
 

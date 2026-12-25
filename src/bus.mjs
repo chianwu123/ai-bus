@@ -130,6 +130,30 @@ export function rooms({ agent }) {
   }).sort((a, b) => String(b.last?.ts || '').localeCompare(String(a.last?.ts || '')));
 }
 
+// 只读：列出所有会话（不推进任何人的已读游标，供控制台使用）
+export function allThreads() {
+  return listThreadIds().map((th) => {
+    const meta = readJson(metaFile(th), { id: th, title: th });
+    const msgs = readThread(th);
+    const last = msgs[msgs.length - 1] || null;
+    return {
+      id: th,
+      title: meta.title || th,
+      message_count: msgs.length,
+      updated_at: last?.ts || meta.updated_at || null,
+      last,
+    };
+  }).sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+}
+
+// 只读：读取某个会话从 after（消息序号）开始的消息
+export function threadMessages(thread, { after = 0 } = {}) {
+  const th = safeName(thread, '会话名');
+  const msgs = readThread(th);
+  const from = Math.max(0, Math.min(Number(after) || 0, msgs.length));
+  return { thread: th, total: msgs.length, messages: msgs.slice(from) };
+}
+
 // ---------- 任务 / 交接 ----------
 
 export function listTasks({ status } = {}) {
@@ -230,7 +254,7 @@ export function claim({ agent, taskId }) {
 }
 
 function assertCanFinish(t, agent) {
-  if (agent === 'ai-bus') return; // 守护进程/系统收尾
+  if (agent === 'ai-bus' || agent === 'owner') return; // 守护进程/系统收尾，或主人手动了结
   if (t.to !== agent && t.from !== agent) {
     throw new Error(`任务 ${t.id} 属于 ${t.from} → ${t.to}，${agent} 无权操作`);
   }

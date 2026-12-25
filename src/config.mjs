@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 export function busHome() {
   return process.env.AI_BUS_HOME || path.join(os.homedir(), '.ai-bus');

@@ -10,11 +10,12 @@ import { startMcpServer } from './mcp.mjs';
 import { watch } from './watch.mjs';
 import { executeMarkers } from './markers.mjs';
 import { collectDoctor, doctorText } from './doctor.mjs';
+import { startWeb } from './web.mjs';
 
 const BIN = fileURLToPath(new URL('../bin/aibus.mjs', import.meta.url));
 const BOOL_FLAGS = new Set([
   'once', 'dry-run', 'no-relay', 'daemon', 'json', 'help', 'version', 'h', 'v', 'quiet', 'mine',
-  'clipboard', 'post',
+  'clipboard', 'post', 'open',
 ]);
 
 const HELP = `ai-bus —— 多 AI 协作总线（共享聊天室 + 任务交接 + 自动接力）
@@ -36,6 +37,8 @@ const HELP = `ai-bus —— 多 AI 协作总线（共享聊天室 + 任务交接
   watch [--once] [--dry-run]          前台运行自动接力守护进程
   watch --daemon                      后台启动守护进程
   stop                                停止守护进程
+  ui [--port 8787] [--host 127.0.0.1] [--open]
+                                      启动本地控制台页面：看会话、任务，以主人身份发消息/交接
   doctor [--json]                     Mac 体检：检测三个应用、内置 CLI、MCP 配置并给出接入与唤醒命令
   ingest [内容] [--file 路径 | --clipboard] [--post] [--thread 会话]
                                       解析文本里的 @@aibus 标记块并代为执行（纯聊天应用兜底）
@@ -195,6 +198,12 @@ export async function main(argv) {
     }
     case 'status': {
       console.log(fmt.fmtStatus(bus.status({ agent })));
+      break;
+    }
+    case 'ui': {
+      const port = Number(flags.port || 8787);
+      if (!Number.isInteger(port) || port <= 0 || port > 65535) throw new Error(`非法的端口: ${flags.port}`);
+      startWeb({ port, host: flags.host ? String(flags.host) : '127.0.0.1', open: !!flags.open });
       break;
     }
     case 'doctor': {

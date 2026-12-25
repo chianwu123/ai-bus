@@ -1,6 +1,6 @@
 {
   "name": "ai-bus",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "本地多 AI CLI 协作总线：共享聊天室 + 任务交接 + 自动接力（MCP + CLI，零依赖）",
   "type": "module",
   "bin": {
